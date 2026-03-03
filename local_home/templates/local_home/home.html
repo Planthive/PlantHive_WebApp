@@ -1,27 +1,41 @@
 {% extends "local_home/base.html" %}
 
 {% block content %}
+<div class="mb-3">
+    <button class="btn btn-outline-info btn-sm" onclick="location.href='{% url 'StartStop' %}'">Start/Stop Growth Recipe</button>
+    <button class="btn btn-outline-info btn-sm" onclick="location.href='{% url 'ImportData' %}'">Import Growth Recipe</button>
+    <button class="btn btn-outline-info btn-sm" onclick="location.href='{% url 'ExportData' %}'">Export Sensor Data and Image</button>
+</div>
+<hr>
+
 {% if chart %}
-   <button onclick="location.href='{% url 'StartStop' %}'">Start/Stop Growth recipe</button>
-   <button onclick="location.href='{% url 'ImportData' %}'">Import Growth recipe</button>
-   <button onclick="location.href='{% url 'ExportData' %}'">Export Sensor Data and Image</button>
-   <hr>
-   <h2>
-    Sensor readings
-   </h2>>
-   <img src="data:image/png;base64,{{chart|safe}}">
-   <div>{{ obj }}</div>
-   <h2>
-    growth recipe
-   </h2>>
-   <img src="data:image/png;base64,{{growthrecipe_chart|safe}}">
-   <div>{{ obj }}</div>
-
-   <h2>
-    Latest image recorded
-   </h2>>
-   <img src="data:image/png;base64,{{img|safe}}">
-   <div>{{ obj }}</div>
-
+    <h2>Sensor Readings</h2>
+    <img src="data:image/png;base64,{{ chart|safe }}" class="img-fluid">
+{% else %}
+    <div class="content-section">
+        <h2>Sensor Readings</h2>
+        <p class="text-muted">No sensor data available yet. Data will appear here once your PlantHive starts recording.</p>
+    </div>
 {% endif %}
+
+{% if growthrecipe_chart %}
+    <h2>Growth Recipe</h2>
+    <img src="data:image/png;base64,{{ growthrecipe_chart|safe }}" class="img-fluid">
+{% else %}
+    <div class="content-section">
+        <h2>Growth Recipe</h2>
+        <p class="text-muted">No growth recipe loaded. Import a growth recipe to get started.</p>
+    </div>
+{% endif %}
+
+{% if img %}
+    <h2>Latest Image Recorded</h2>
+    <img src="data:image/png;base64,{{ img|safe }}" class="img-fluid">
+{% else %}
+    <div class="content-section">
+        <h2>Latest Image Recorded</h2>
+        <p class="text-muted">No images captured yet. Images will appear here once recording begins.</p>
+    </div>
+{% endif %}
+
 {% endblock content %}

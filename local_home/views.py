@@ -1,5 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import JsonResponse
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib import messages
 from pymongo import MongoClient
 from .utils import get_plot, get_image, get_climate_recipe
 from datetime import datetime
@@ -42,32 +44,50 @@ def exportData(request):
 
 
 def home(request):
+    chart = None
+    img = None
+    growthrecipe_chart = None
+
     # get sensor data for display
     query_data=sensors.objects.all()
-
-    x=[]
-    y = [[] for _ in range(6)]
-    for data in query_data:
-        dt=data.metadata
-        ts=dt['timestamp']
-        dt = datetime.strptime(ts, '%Y-%m-%d %H:%M:%S.%f')
-        x.append(dt)
-        actuators=data.actuators
-        y[0].append(actuators['led']['white']['value'])
-        y[1].append(actuators['led']['blue']['value'])
-        y[2].append(actuators['led']['green']['value'])
-        y[3].append(actuators['led']['red1']['value'])
-        y[4].append(actuators['led']['red2']['value'])
-        y[5].append(actuators['led']['farred']['value'])
+    if query_data:
+        x=[]
+        y = [[] for _ in range(6)]
+        for data in query_data:
+            dt=data.metadata
+            ts=dt['timestamp']
+            dt = datetime.strptime(ts, '%Y-%m-%d %H:%M:%S.%f')
+            x.append(dt)
+            actuators=data.actuators
+            y[0].append(actuators['led']['white']['value'])
+            y[1].append(actuators['led']['blue']['value'])
+            y[2].append(actuators['led']['green']['value'])
+            y[3].append(actuators['led']['red1']['value'])
+            y[4].append(actuators['led']['red2']['value'])
+            y[5].append(actuators['led']['farred']['value'])
         chart = get_plot(x,y)
+
     # get image data for display
     query_data=images.objects.all()
-    img = get_image(query_data)
+    if query_data:
+        img = get_image(query_data)
 
     # get growth recipe for display
     query_data=growthrecipe.objects.all()
-    growthrecipe_chart=get_climate_recipe(query_data)
-
-
+    if query_data:
+        growthrecipe_chart=get_climate_recipe(query_data)
 
     return render(request, 'local_home/home.html', {'chart': chart, 'img': img, 'growthrecipe_chart': growthrecipe_chart })
+
+
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            username = form.cleaned_data.get('username')
+            messages.success(request, f'Account created for {username}. You can now log in.')
+            return redirect('login')
+    else:
+        form = UserCreationForm()
+    return render(request, 'local_home/register.html', {'form': form})

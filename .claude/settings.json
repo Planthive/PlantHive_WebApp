@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install resend)",
+      "Bash(npm run db:push)",
+      "Bash(printf '\\\\n')",
+      "Bash(npx drizzle-kit push)"
+    ]
+  }
+}

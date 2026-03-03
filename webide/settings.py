@@ -27,10 +27,15 @@ SECRET_KEY = 'django-insecure-v4t^v8d2k^64t3@yh4x(v+s0p6dfzw$$)k(3or!na$m*19^0@a
 DEBUG = True
 
 
-s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-s.connect(("8.8.8.8", 80))
-ip_string = s.getsockname()[0]
-ALLOWED_HOSTS = [ip_string]
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("8.8.8.8", 80))
+    ip_string = s.getsockname()[0]
+    s.close()
+except OSError:
+    ip_string = ''
+
+ALLOWED_HOSTS = [ip_string, 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -132,3 +137,7 @@ STATIC_URL = '/static/'
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Authentication redirects
+LOGIN_REDIRECT_URL = '/home/'
+LOGIN_URL = '/login/'
